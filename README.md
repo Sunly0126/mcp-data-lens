@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Sunly0126/mcp-data-lens/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Sunly0126/mcp-data-lens/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <img alt="MCP Apps SEP-1865" src="https://img.shields.io/badge/MCP%20Apps-SEP--1865-34628d?style=flat-square" />
   <img alt="Node 22.13+" src="https://img.shields.io/badge/node-%3E%3D22.13.0-2a6f55?style=flat-square" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.x-3178c6?style=flat-square" />
@@ -20,6 +21,16 @@
 ---
 
 `mcp-data-lens` turns local `.csv`, `.tsv`, `.json`, and `.sqlite` / `.db` files into a live, interactive data workbench right inside MCP Apps–compatible AI hosts (Claude Desktop, VS Code Copilot, MCPJam, Antigravity, etc.). Instead of dumping thousands of raw rows into the LLM context window, the server profiles your dataset, renders a self-contained single-file interactive UI (`ui://data-lens/app.html`), executes sorting/filtering/pagination/aggregation server-side via `callServerTool`, and lets you send only the curated filter & outlier summary back to the AI.
+
+## Live Preview
+
+**Interactive Data Table** — Overview metrics, column profile pills, server-side filtering (`order_total > 100`), sorting (`order_total DESC`), `NULL` badges, and automatic `1.5×IQR` outlier highlighting:
+
+![Interactive Data Table Preview](./docs/assets/preview-table.png)
+
+**One-Click Pure-SVG Charts** — Instant switching across Histogram, Grouped Bar (`category` × `SUM(order_total)`), and Scatter plots inside `sandbox="allow-scripts"` with `CSP: default-src 'none'`:
+
+![One-Click Charts Preview](./docs/assets/preview-charts.png)
 
 ---
 

@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Sunly0126/mcp-data-lens/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Sunly0126/mcp-data-lens/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <img alt="MCP Apps SEP-1865" src="https://img.shields.io/badge/MCP%20Apps-SEP--1865-34628d?style=flat-square" />
   <img alt="Node 22.13+" src="https://img.shields.io/badge/node-%3E%3D22.13.0-2a6f55?style=flat-square" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.x-3178c6?style=flat-square" />
@@ -20,6 +21,16 @@
 ---
 
 `mcp-data-lens` 能将本地的 `.csv`、`.tsv`、`.json` 与 `.sqlite` / `.db` 文件直接变成嵌入在 AI 聊天对话框中的交互式数据探索工作台（适配 Claude Desktop、VS Code Copilot、MCPJam、Antigravity 等支持 MCP Apps 的宿主）。无需把成百上千行原始表格塞爆上下文，服务端负责数据画像与实时查询，前端单文件界面通过 `callServerTool` 完成排序、筛选、分页和纯 SVG 可视化绘图，最终一键把精准筛选摘要与异常值片段回传给 AI。
+
+## 界面预览
+
+**概览栏与实时交互数据表** — 顶部数据画像与列标签、多条件服务端筛选（`order_total > 100`）、点击列头排序（`order_total` 降序）、`NULL` 标识及 `1.5×IQR` 异常值琥珀高亮：
+
+![交互数据表预览](./docs/assets/preview-table.png)
+
+**一键纯 SVG 图表切换** — 在严格 `sandbox="allow-scripts"` 与 `CSP: default-src 'none'` 环境下实时切换直方图、分组聚合柱状图（按 `category` 求和 `order_total`）与散点图：
+
+![一键图表预览](./docs/assets/preview-charts.png)
 
 ---
 
