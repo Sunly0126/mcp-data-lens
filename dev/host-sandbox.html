@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mcp-data-lens · Local MCP Apps Host Sandbox</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+        background: #eef1f5;
+        color: #1b2230;
+        font-size: 13px;
+      }
+      .layout {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .toolbar {
+        background: #ffffff;
+        border: 1px solid #d9e0ea;
+        border-radius: 10px;
+        padding: 10px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .toolbar-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 14px;
+        color: #1b2230;
+      }
+      .pill {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #e9f1f8;
+        color: #34628d;
+        border: 1px solid #bfd4e8;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      input[type="text"] {
+        border: 1px solid #cfd8e3;
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 12px;
+        width: 240px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      button {
+        border: 1px solid #cfd8e3;
+        background: #ffffff;
+        color: #1b2230;
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #f2f5f9;
+      }
+      button.primary {
+        background: #34628d;
+        border-color: #34628d;
+        color: #ffffff;
+      }
+      button.primary:hover {
+        filter: brightness(1.06);
+      }
+      .workspace {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 14px;
+      }
+      .chat-stage {
+        background: #ffffff;
+        border: 1px solid #d9e0ea;
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: width 150ms ease;
+      }
+      .chat-stage.narrow {
+        width: 726px; /* 700px iframe + 26px padding/border */
+        max-width: 100%;
+      }
+      .chat-stage.wide {
+        flex: 1 1 760px;
+        min-width: 700px;
+      }
+      .stage-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #525f75;
+      }
+      iframe#app-frame {
+        width: 700px;
+        max-width: 100%;
+        height: 860px;
+        border: 1px solid #d9e0ea;
+        border-radius: 8px;
+        background: #f8f9fb;
+        display: block;
+      }
+      .chat-stage.wide iframe#app-frame {
+        width: 100%;
+      }
+      .inspector {
+        flex: 1 1 320px;
+        min-width: 300px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .panel {
+        background: #ffffff;
+        border: 1px solid #d9e0ea;
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .panel-title {
+        font-weight: 600;
+        font-size: 12.5px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .log-box,
+      .context-box {
+        background: #f6f8fb;
+        border: 1px solid #e4e9f1;
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 11px;
+        line-height: 1.5;
+        max-height: 300px;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 0;
+      }
+      .status-ok {
+        color: #2a6f55;
+      }
+      .status-warn {
+        color: #9a5b13;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <header class="toolbar">
+        <div class="toolbar-group">
+          <span class="brand">MCP Apps Local Host Sandbox</span>
+          <span class="pill" id="host-status">正在初始化沙箱…</span>
+          <span class="pill">CSP: default-src 'none'</span>
+          <span class="pill">sandbox="allow-scripts"</span>
+        </div>
+
+        <div class="toolbar-group">
+          <input
+            type="text"
+            id="file-path-input"
+            value="examples/ecommerce_sample.csv"
+            aria-label="数据集文件路径"
+          />
+          <button type="button" class="primary" id="load-btn">
+            调用 inspect_dataset
+          </button>
+          <button type="button" id="theme-btn">切换深色主题</button>
+          <button type="button" id="width-btn">宽度: 700px</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <section class="chat-stage narrow" id="chat-stage">
+          <div class="stage-header">
+            <span>模拟聊天对话容器（<strong id="stage-width-label">700px 窄宽验证模式</strong>）</span>
+            <span id="frame-dims" class="pill">700 × 860</span>
+          </div>
+          <!-- 严格 sandbox="allow-scripts"（无 allow-same-origin）模拟真实 MCP Apps 隔离 iframe -->
+          <iframe
+            id="app-frame"
+            sandbox="allow-scripts"
+            title="mcp-data-lens MCP App"
+          ></iframe>
+        </section>
+
+        <aside class="inspector">
+          <section class="panel">
+            <div class="panel-title">
+              <span>AI 宿主收到的上下文 / 对话消息</span>
+              <span class="pill" id="context-count">0 条</span>
+            </div>
+            <pre class="context-box" id="received-context">尚未收到来自 MCP App 的回传摘要。点击左侧「将当前筛选摘要发给 AI」按钮即可实时观测。</pre>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <span>JSON-RPC postMessage 桥接日志</span>
+              <button type="button" id="clear-log-btn">清空</button>
+            </div>
+            <pre class="log-box" id="rpc-log"></pre>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const frame = document.getElementById("app-frame");
+        const hostStatus = document.getElementById("host-status");
+        const filePathInput = document.getElementById("file-path-input");
+        const loadBtn = document.getElementById("load-btn");
+        const themeBtn = document.getElementById("theme-btn");
+        const widthBtn = document.getElementById("width-btn");
+        const chatStage = document.getElementById("chat-stage");
+        const stageWidthLabel = document.getElementById("stage-width-label");
+        const frameDims = document.getElementById("frame-dims");
+        const rpcLog = document.getElementById("rpc-log");
+        const clearLogBtn = document.getElementById("clear-log-btn");
+        const receivedContextEl = document.getElementById("received-context");
+        const contextCountEl = document.getElementById("context-count");
+
+        let currentTheme = "light";
+        let isNarrow = true;
+        let isAppInitialized = false;
+        let receivedContextCount = 0;
+
+        const THEME_VARIABLES = {
+          light: {
+            "--color-background-primary": "#f8f9fb",
+            "--color-background-secondary": "#ffffff",
+            "--color-background-tertiary": "#f1f3f7",
+            "--color-text-primary": "#1b2230",
+            "--color-text-secondary": "#525f75",
+            "--color-text-tertiary": "#7c8799",
+            "--color-border-primary": "#dfe4ec",
+            "--color-border-secondary": "#ebeff5",
+            "--color-text-info": "#34628d",
+            "--color-background-info": "#e9f1f8",
+            "--color-border-info": "#bfd4e8",
+            "--color-text-warning": "#9a5b13",
+            "--color-background-warning": "#fdf4e7",
+            "--color-border-warning": "#efd6b0",
+            "--color-text-success": "#2a6f55",
+            "--color-background-success": "#eaf5f0",
+            "--color-text-danger": "#a63d40",
+            "--color-background-danger": "#fbeeee",
+          },
+          dark: {
+            "--color-background-primary": "#151921",
+            "--color-background-secondary": "#1c222d",
+            "--color-background-tertiary": "#242b38",
+            "--color-text-primary": "#e6eaf2",
+            "--color-text-secondary": "#9ea9bd",
+            "--color-text-tertiary": "#737f94",
+            "--color-border-primary": "#2e3748",
+            "--color-border-secondary": "#252d3c",
+            "--color-text-info": "#7db0de",
+            "--color-background-info": "#1e3145",
+            "--color-border-info": "#2e4c6b",
+            "--color-text-warning": "#e3b26f",
+            "--color-background-warning": "#35291a",
+            "--color-border-warning": "#574124",
+            "--color-text-success": "#6fc4a0",
+            "--color-background-success": "#1a332a",
+            "--color-text-danger": "#e28487",
+            "--color-background-danger": "#3a2023",
+          },
+        };
+
+        function appendLog(direction, summary) {
+          const ts = new Date().toTimeString().slice(0, 8);
+          rpcLog.textContent += `[${ts}] ${direction} ${summary}\n`;
+          rpcLog.scrollTop = rpcLog.scrollHeight;
+        }
+
+        function postToApp(message) {
+          if (!frame.contentWindow) return;
+          frame.contentWindow.postMessage(message, "*");
+        }
+
+        function buildHostContext() {
+          return {
+            theme: currentTheme,
+            displayMode: "inline",
+            availableDisplayModes: ["inline"],
+            platform: "web",
+            locale: "zh-CN",
+            styles: {
+              variables: THEME_VARIABLES[currentTheme],
+            },
+            containerDimensions: {
+              maxWidth: isNarrow ? 700 : 1200,
+              maxHeight: 2000,
+            },
+          };
+        }
+
+        async function callBackendTool(name, args) {
+          const started = performance.now();
+          const resp = await fetch("/api/mcp/call-tool", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, arguments: args || {} }),
+          });
+          const data = await resp.json();
+          const ms = Math.round(performance.now() - started);
+          appendLog("MCP ←", `${name} (${ms}ms)`);
+          if (!resp.ok) {
+            throw new Error(data.error || `HTTP ${resp.status}`);
+          }
+          return data;
+        }
+
+        async function runInspectAndPush() {
+          const filePath = filePathInput.value.trim();
+          hostStatus.textContent = `正在加载 ${filePath || "默认示例"}…`;
+          postToApp({
+            jsonrpc: "2.0",
+            method: "ui/notifications/tool-input",
+            params: { arguments: { filePath } },
+          });
+          try {
+            const result = await callBackendTool("inspect_dataset", {
+              filePath,
+            });
+            postToApp({
+              jsonrpc: "2.0",
+              method: "ui/notifications/tool-result",
+              params: result,
+            });
+            appendLog("HOST →", `ui/notifications/tool-result (inspect_dataset)`);
+            hostStatus.textContent = "已连接 · MCP Server 正常";
+          } catch (err) {
+            hostStatus.textContent = `加载失败: ${err.message}`;
+            appendLog("ERR", err.message);
+          }
+        }
+
+        window.addEventListener("message", async (event) => {
+          if (event.source !== frame.contentWindow) return;
+          const msg = event.data;
+          if (!msg || msg.jsonrpc !== "2.0") return;
+
+          // 1. 响应来自 App 的 JSON-RPC 请求
+          if (msg.method && msg.id !== undefined) {
+            appendLog("APP →", `${msg.method} (id=${msg.id})`);
+            try {
+              if (msg.method === "ui/initialize") {
+                const initResult = {
+                  protocolVersion: "2026-01-26",
+                  hostInfo: {
+                    name: "mcp-data-lens-sandbox-host",
+                    version: "0.2.0",
+                  },
+                  hostCapabilities: {
+                    serverTools: {},
+                    message: { text: {} },
+                    updateModelContext: { text: {} },
+                    logging: {},
+                  },
+                  hostContext: buildHostContext(),
+                };
+                postToApp({ jsonrpc: "2.0", id: msg.id, result: initResult });
+                appendLog("HOST →", `ui/initialize result (id=${msg.id})`);
+                return;
+              }
+
+              if (msg.method === "tools/call") {
+                const { name, arguments: toolArgs } = msg.params || {};
+                const toolResult = await callBackendTool(name, toolArgs);
+                postToApp({ jsonrpc: "2.0", id: msg.id, result: toolResult });
+                return;
+              }
+
+              if (msg.method === "ui/update-model-context") {
+                const blocks = (msg.params && msg.params.content) || [];
+                const text = blocks
+                  .filter((b) => b.type === "text")
+                  .map((b) => b.text)
+                  .join("\n\n");
+                receivedContextCount += 1;
+                contextCountEl.textContent = `${receivedContextCount} 条`;
+                receivedContextEl.textContent = `[ui/update-model-context]\n\n${text}`;
+                postToApp({ jsonrpc: "2.0", id: msg.id, result: {} });
+                return;
+              }
+
+              if (msg.method === "ui/message") {
+                const blocks = (msg.params && msg.params.content) || [];
+                const text = blocks
+                  .filter((b) => b.type === "text")
+                  .map((b) => b.text)
+                  .join("\n\n");
+                receivedContextCount += 1;
+                contextCountEl.textContent = `${receivedContextCount} 条`;
+                receivedContextEl.textContent = `[ui/message · role=${msg.params?.role || "user"}]\n\n${text}`;
+                postToApp({ jsonrpc: "2.0", id: msg.id, result: {} });
+                return;
+              }
+
+              if (msg.method === "ping") {
+                postToApp({ jsonrpc: "2.0", id: msg.id, result: {} });
+                return;
+              }
+
+              postToApp({
+                jsonrpc: "2.0",
+                id: msg.id,
+                error: {
+                  code: -32601,
+                  message: `Method not found: ${msg.method}`,
+                },
+              });
+            } catch (err) {
+              postToApp({
+                jsonrpc: "2.0",
+                id: msg.id,
+                error: {
+                  code: -32603,
+                  message: err instanceof Error ? err.message : String(err),
+                },
+              });
+            }
+            return;
+          }
+
+          // 2. 处理来自 App 的单向通知
+          if (msg.method) {
+            if (msg.method === "ui/notifications/initialized") {
+              isAppInitialized = true;
+              appendLog("APP →", "ui/notifications/initialized");
+              void runInspectAndPush();
+            } else if (msg.method === "ui/notifications/size-changed") {
+              const h = msg.params && Number(msg.params.height);
+              if (Number.isFinite(h) && h > 100) {
+                const clamped = Math.min(1800, Math.max(400, Math.ceil(h) + 12));
+                frame.style.height = `${clamped}px`;
+                frameDims.textContent = `${isNarrow ? 700 : Math.round(frame.clientWidth)} × ${clamped}`;
+              }
+            } else if (msg.method === "notifications/message") {
+              appendLog("LOG", JSON.stringify(msg.params));
+            }
+          }
+        });
+
+        loadBtn.addEventListener("click", () => {
+          if (!isAppInitialized) return;
+          void runInspectAndPush();
+        });
+
+        themeBtn.addEventListener("click", () => {
+          currentTheme = currentTheme === "light" ? "dark" : "light";
+          themeBtn.textContent =
+            currentTheme === "light" ? "切换深色主题" : "切换浅色主题";
+          frame.style.background =
+            THEME_VARIABLES[currentTheme]["--color-background-primary"];
+          postToApp({
+            jsonrpc: "2.0",
+            method: "ui/notifications/host-context-changed",
+            params: buildHostContext(),
+          });
+          appendLog("HOST →", `theme=${currentTheme}`);
+        });
+
+        widthBtn.addEventListener("click", () => {
+          isNarrow = !isNarrow;
+          chatStage.classList.toggle("narrow", isNarrow);
+          chatStage.classList.toggle("wide", !isNarrow);
+          widthBtn.textContent = isNarrow ? "宽度: 700px" : "宽度: 自适应";
+          stageWidthLabel.textContent = isNarrow
+            ? "700px 窄宽验证模式"
+            : "宽屏自适应模式";
+          frameDims.textContent = `${isNarrow ? 700 : Math.round(frame.clientWidth)} × ${Math.round(frame.clientHeight)}`;
+        });
+
+        clearLogBtn.addEventListener("click", () => {
+          rpcLog.textContent = "";
+        });
+
+        // 启动时从真实 MCP Server 拉取 ui://data-lens/app.html，注入严格无外网 CSP 后载入 sandbox iframe
+        async function bootstrap() {
+          try {
+            const resp = await fetch("/api/mcp/ui-resource");
+            const payload = await resp.json();
+            if (!resp.ok || !payload.html) {
+              throw new Error(payload.error || "无法拉取 UI 资源");
+            }
+            const strictCspMeta =
+              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:;">';
+            const injectedHtml = payload.html.replace(
+              /<head>/i,
+              `<head>\n    ${strictCspMeta}`,
+            );
+            frame.srcdoc = injectedHtml;
+            appendLog(
+              "HOST",
+              `已通过 MCP resources/read 加载 ${payload.uri} (${payload.mimeType}, ${(payload.html.length / 1024).toFixed(1)} KB)`,
+            );
+          } catch (err) {
+            hostStatus.textContent = `初始化失败: ${err.message}`;
+            appendLog("ERR", err.message);
+          }
+        }
+
+        void bootstrap();
+      })();
+    </script>
+  </body>
+</html>

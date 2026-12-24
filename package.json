@@ -1,0 +1,101 @@
+{
+  "name": "mcp-data-lens",
+  "version": "0.1.0",
+  "description": "Interactive local CSV/JSON/SQLite data exploration MCP Server compliant with MCP Apps (SEP-1865).",
+  "author": "mcp-data-lens contributors",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://github.com/Sunly0126/mcp-data-lens#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sunly0126/mcp-data-lens.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Sunly0126/mcp-data-lens/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "bin": {
+    "mcp-data-lens": "./dist/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "dist/ui/index.html",
+    "!dist/**/*.map",
+    "examples/ecommerce_sample.csv",
+    "README.md",
+    "README.zh-CN.md",
+    "DESIGN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build:ui": "vite build --config vite.config.ts",
+    "build": "npm run clean && tsc -p tsconfig.json && npm run build:ui",
+    "lint": "eslint --max-warnings=0 src ui/src dev tests",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.ui.json --noEmit",
+    "dev:stdio": "tsx src/index.ts --stdio",
+    "dev:http": "tsx src/index.ts --http",
+    "dev:sandbox": "tsx dev/sandbox-server.ts",
+    "start:stdio": "node dist/index.js --stdio",
+    "start:http": "node dist/index.js --http",
+    "generate:sample": "node scripts/generate-sample.mjs",
+    "test": "vitest run",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "papaparse": "^5.5.2",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^24.0.0",
+    "@types/papaparse": "^5.3.15",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.0",
+    "eslint": "^9.25.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.31.0",
+    "vite": "^6.3.0",
+    "vite-plugin-singlefile": "^2.2.0",
+    "vitest": "^3.2.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-apps",
+    "sep-1865",
+    "csv",
+    "json",
+    "sqlite",
+    "data-exploration",
+    "interactive-ui",
+    "claude-desktop",
+    "copilot"
+  ]
+}
